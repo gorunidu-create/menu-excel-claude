@@ -14,11 +14,14 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const T=(ref,v,s)=>`<c r="${ref}"${s?` s="${s}"`:''} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
 const N=(ref,v,s)=>`<c r="${ref}"${s?` s="${s}"`:''}><v>${v}</v></c>`;
 let rows='',r=1;
-for(const [lvl1,vat,items] of cats) for(const [name,price,desc] of items){
+// article = [nom, prix, description?, { nl, desc_nl }?] — carte bilingue FR / NL : nl -> D name_nl,
+// desc_nl -> M description_nl. Sans nl, la colonne name_nl reprend le nom FR.
+for(const [lvl1,vat,items] of cats) for(const [name,price,desc,opt={}] of items){
   r++;
-  let c=T('B'+r,YES)+T('C'+r,name,4)+T('D'+r,name,4)+T('E'+r,name,4)+T('H'+r,lvl1,4)
+  let c=T('B'+r,YES)+T('C'+r,name,4)+T('D'+r,opt.nl||name,4)+T('E'+r,name,4)+T('H'+r,lvl1,4)
     +N('I'+r,vat[0])+N('J'+r,vat[1])+N('K'+r,price,6);
   if(desc) c+=T('L'+r,desc,4);
+  if(opt.desc_nl) c+=T('M'+r,opt.desc_nl,4);
   c+=T('Q'+r,NO);
   rows+=`<row r="${r}" spans="1:20">${c}</row>`;
 }

@@ -1,7 +1,7 @@
 {
   "name": "menu-excel",
   "displayName": "Menu Excel — import articles caisse",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Transforme la carte d'un restaurant (photos, PDF, Excel, Word, .zip) en fichier Excel d'import articles Restomax / Plug&POS (template BOW, 20 colonnes), avec TVA belge et nommage caisse.",
   "author": { "name": "UnidU" },
   "keywords": ["restomax", "plugandpos", "menu", "excel", "xlsx", "import", "articles", "caisse"]

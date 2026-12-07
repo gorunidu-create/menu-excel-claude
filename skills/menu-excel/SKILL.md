@@ -40,6 +40,8 @@ aucune dépendance** (ni npm, ni Python, ni zip/unzip).
      ['NOM CATEGORIE', F, [ ['NOM ARTICLE', 12.50, 'description facultative'], ... ]],
    ];
    ```
+   Carte bilingue FR / NL : 4e élément `{ nl, desc_nl }` (voir « Cartes bilingues ») :
+   `['CROQUETTES DE FROMAGE', 12.50, 'Fromage belge', { nl: 'KAASKROKETTEN', desc_nl: 'Belgische kaas' }]`.
    Une catégorie de la carte = une entrée, dans l'ordre de la carte. La TVA est **par catégorie** :
    un article dont la TVA diffère de sa famille part dans une catégorie voisine (voir TVA).
 3. **Générer** : `node scripts/build.js <items.js> "MENU <CLIENT>" [dossier_sortie]`.
@@ -58,12 +60,13 @@ sont les champs obligatoires.
 | Col. | Champ | Valeur |
 |------|-------|--------|
 | B | `active` | `oui / yes / ja` (liste déroulante) |
-| **C/D/E** | **`name_fr` / `name_nl` / `name_en`** | le même libellé répété 3 fois |
+| **C/D/E** | **`name_fr` / `name_nl` / `name_en`** | le même libellé répété 3 fois ; carte bilingue : `D` = nom néerlandais |
 | **H** | **`level1`** | catégorie |
 | **I** | **`vat_rate`** | TVA sur place |
 | **J** | **`vat_rate_takeaway`** | TVA à emporter |
 | **K** | **`price_vat_included`** | prix TTC |
 | L | `description_fr` | facultatif (composition, précisions) |
+| M | `description_nl` | carte bilingue seulement : description néerlandaise |
 | Q | `stock` | `non / no / nee` (liste déroulante) |
 
 Aucune formule, tout le reste vide : le backoffice complète. `toitems.js` relit aussi les menus
@@ -107,6 +110,27 @@ le comptable du client en cas de cas particulier.
 - Parenthèses : un format reste dans le nom (`(33cl)` → `33CL`) ; le reste (région d'un vin,
   garniture) part en description. Un libellé de plus de ~40 caractères se coupe sur ` - `, la fin
   passe en description (`COTES DU RHONE - INTUITIONS` + « Cellier des Terres Blanches (Rhône) »).
+
+### Cartes bilingues FR / NL
+
+Beaucoup de cartes belges écrivent chaque plat en français **et** en néerlandais. Ne jamais en faire
+deux articles : **un plat = un article**, le français en `name_fr`, le néerlandais en `name_nl`.
+
+| Sur la carte | Dans `items.js` |
+|---|---|
+| `Croquettes de fromage / Kaaskroketten  12,50` | `['CROQUETTES DE FROMAGE', 12.50, '', { nl: 'KAASKROKETTEN' }]` |
+| `Vol-au-vent maison  18,50` puis la ligne `Huisgemaakte vol-au-vent` | `['VOL-AU-VENT MAISON', 18.50, '', { nl: 'HUISGEMAAKTE VOL-AU-VENT' }]` |
+| Composition `poulet, champignons / kip, champignons` | `desc` = `poulet, champignons`, `desc_nl` = `kip, champignons` |
+| Rubrique `ENTRÉES / VOORGERECHTEN` | catégorie `ENTREES` (français seulement) |
+| `Vin rouge / Rode wijn  5 € (verre) / 24 € (bouteille)` | `VERRE VIN ROUGE` + nl `GLAS RODE WIJN` · `BTL VIN ROUGE` + nl `FLES RODE WIJN` |
+
+- Le néerlandais suit les mêmes règles de nommage : MAJUSCULES, sans accents.
+- Si la carte écrit le néerlandais en premier, le remettre en `nl` quand même.
+- « verre / bouteille », « petit / grand », « steak / frites » ne sont **pas** deux langues.
+- Ne rien traduire soi-même : un plat sans libellé NL sur la carte n'a pas de `nl`, et la colonne
+  `name_nl` reprend alors le nom FR.
+- Carte uniquement en néerlandais : le libellé va dans le nom (colonne FR), pas de `nl`.
+- Dans le compte rendu, indiquer combien d'articles ont leur nom NL.
 
 ### Prix multiples = un article par prix
 

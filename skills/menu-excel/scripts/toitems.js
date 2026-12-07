@@ -39,7 +39,9 @@ for(const r of sheet.matchAll(R('<@row\\b[^>]*>([\\s\\S]*?)</@row>'))){
  if(Object.values(cells).some(v=>v.trim()==='name_fr')){H={};for(const k in cells)H[cells[k].trim()]=k;continue;}
  const g=k=>cells[H[k]];
  if(!g('name_fr'))continue;
- out.push({name:g('name_fr'),desc:g('description_fr')||'',cat:g('level1')||'SANS CATEGORIE',v1:Number(g('vat_rate')),v2:Number(g('vat_rate_takeaway')),price:Number(g('price_vat_included'))||0});
+ // carte bilingue : name_nl / description_nl gardes seulement s'ils different du FR
+ const nl=g('name_nl')&&g('name_nl')!==g('name_fr')?g('name_nl'):'',dnl=g('description_nl')||'';
+ out.push({name:g('name_fr'),nl,dnl,desc:g('description_fr')||'',cat:g('level1')||'SANS CATEGORIE',v1:Number(g('vat_rate')),v2:Number(g('vat_rate_takeaway')),price:Number(g('price_vat_included'))||0});
 }
 const groups=[];
 for(const it of out){
@@ -52,7 +54,10 @@ const vat=(a,b)=>a===0.21&&b===0.21?'A':a===0.21&&b===0.06?'S':a===0.12&&b===0.0
 let js=`// Repris de ${src.split(/[\\/]/).pop()} — [nom, prix TTC, description?]\nconst A = [0.21, 0.21], S = [0.21, 0.06], F = [0.12, 0.06]; // Alcool / Soft & chaud / Food\nmodule.exports = [\n`;
 for(const g of groups){
  js+=` [${q(g.cat)}, ${vat(g.v1,g.v2)}, [\n`;
- for(const it of g.items)js+=`   [${q(it.name)}, ${it.price.toFixed(2)}${it.desc?', '+q(it.desc):''}],\n`;
+ for(const it of g.items){
+  const o=[it.nl&&'nl: '+q(it.nl),it.dnl&&'desc_nl: '+q(it.dnl)].filter(Boolean);
+  js+=`   [${q(it.name)}, ${it.price.toFixed(2)}${it.desc||o.length?', '+q(it.desc):''}${o.length?', { '+o.join(', ')+' }':''}],\n`;
+ }
  js+=` ]],\n`;
 }
 js+=`];\n`;
